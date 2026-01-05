@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metrónomo Web Profesional</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            background: linear-gradient(45deg, #4cc9f0, #4361ee);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #94a3b8;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+        
+        .bpm-display {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .bpm-value {
+            font-size: 5em;
+            font-weight: 700;
+            background: linear-gradient(45deg, #f72585, #7209b7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 30px rgba(247, 37, 133, 0.3);
+        }
+        
+        .bpm-label {
+            font-size: 1.2em;
+            color: #94a3b8;
+            margin-top: 5px;
+            letter-spacing: 2px;
+        }
+        
+        .controls {
+            margin: 40px 0;
+        }
+        
+        .slider-container {
+            margin-bottom: 40px;
+        }
+        
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            color: #e2e8f0;
+        }
+        
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 12px;
+            background: linear-gradient(to right, #7209b7, #f72585);
+            border-radius: 10px;
+            outline: none;
+            opacity: 0.9;
+            transition: opacity 0.2s;
+        }
+        
+        input[type="range"]:hover {
+            opacity: 1;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #fff;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(247, 37, 133, 0.8);
+            border: 3px solid #f72585;
+            transition: transform 0.1s;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #fff;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(247, 37, 133, 0.8);
+            border: 3px solid #f72585;
+        }
+        
+        .bpm-presets {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .preset-btn {
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: #e2e8f0;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .preset-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .preset-btn.active {
+            background: linear-gradient(45deg, #f72585, #7209b7);
+            box-shadow: 0 5px 15px rgba(247, 37, 133, 0.4);
+        }
+        
+        .time-signature {
+            margin-bottom: 30px;
+        }
+        
+        .signature-label {
+            margin-bottom: 15px;
+            color: #e2e8f0;
+        }
+        
+        .signature-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .sig-btn {
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: #e2e8f0;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 70px;
+        }
+        
+        .sig-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .sig-btn.active {
+            background: linear-gradient(45deg, #4cc9f0, #4361ee);
+            box-shadow: 0 5px 15px rgba(76, 201, 240, 0.4);
+        }
+        
+        .beat-display {
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        .beat-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 4em;
+            font-weight: 700;
+            transition: all 0.1s;
+            color: #4cc9f0;
+        }
+        
+        .beat-circle.active {
+            background: linear-gradient(45deg, #f72585, #7209b7);
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(247, 37, 133, 0.6);
+            color: white;
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 40px;
+        }
+        
+        .action-btn {
+            padding: 18px 40px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.2em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .start-btn {
+            background: linear-gradient(45deg, #4cc9f0, #4361ee);
+            color: white;
+            box-shadow: 0 5px 20px rgba(76, 201, 240, 0.4);
+        }
+        
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(76, 201, 240, 0.6);
+        }
+        
+        .stop-btn {
+            background: linear-gradient(45deg, #f72585, #7209b7);
+            color: white;
+            box-shadow: 0 5px 20px rgba(247, 37, 133, 0.4);
+        }
+        
+        .stop-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(247, 37, 133, 0.6);
+        }
+        
+        .status {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #94a3b8;
+            font-size: 0.9em;
+        }
+        
+        .status.playing {
+            color: #4cc9f0;
+            background: rgba(76, 201, 240, 0.1);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #64748b;
+            font-size: 0.9em;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .bpm-value {
+                font-size: 4em;
+            }
+            
+            .bpm-presets {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .action-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 METRÓNOMO</h1>
+        <p class="subtitle">Precisión de estudio profesional • Web Audio API</p>
+        
+        <div class="bpm-display">
+            <div class="bpm-value" id="bpmValue">120</div>
+            <div class="bpm-label">BEATS POR MINUTO</div>
+        </div>
+        
+        <div class="controls">
+            <div class="slider-container">
+                <div class="slider-label">
+                    <span>Lento</span>
+                    <span>Rápido</span>
+                </div>
+                <input type="range" id="bpmSlider" min="20" max="200" value="120" step="1">
+            </div>
+            
+            <div class="bpm-presets">
+                <button class="preset-btn" data-bpm="40">Largo 40</button>
+                <button class="preset-btn" data-bpm="60">Lento 60</button>
+                <button class="preset-btn" data-bpm="80">Andante 80</button>
+                <button class="preset-btn" data-bpm="100">Moderato 100</button>
+                <button class="preset-btn" data-bpm="120">Allegro 120</button>
+                <button class="preset-btn" data-bpm="140">Vivace 140</button>
+                <button class="preset-btn" data-bpm="160">Presto 160</button>
+                <button class="preset-btn" data-bpm="180">Prestísimo 180</button>
+            </div>
+            
+            <div class="time-signature">
+                <div class="signature-label">COMPÁS (TIME SIGNATURE)</div>
+                <div class="signature-buttons">
+                    <button class="sig-btn" data-sig="2">2/4</button>
+                    <button class="sig-btn" data-sig="3">3/4</button>
+                    <button class="sig-btn active" data-sig="4">4/4</button>
+                    <button class="sig-btn" data-sig="5">5/4</button>
+                    <button class="sig-btn" data-sig="6">6/8</button>
+                    <button class="sig-btn" data-sig="7">7/8</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="beat-display">
+            <div class="beat-circle" id="beatCircle">1</div>
+        </div>
+        
+        <div class="action-buttons">
+            <button class="action-btn start-btn" id="startBtn">
+                <span>▶</span> INICIAR
+            </button>
+            <button class="action-btn stop-btn" id="stopBtn">
+                <span>⏹</span> DETENER
+            </button>
+        </div>
+        
+        <div class="status" id="status">
+            Presiona INICIAR para comenzar
+        </div>
+        
+        <footer>
+            Metrónomo Web • Precisión de sample con Web Audio API • Desarrollado para músicos
+        </footer>
+    </div>
+
+    <script>
+        class MetronomoProfesional {
+            constructor() {
+                // Propiedades del metrónomo
+                this.audioContext = null;
+                this.bpm = 120;
+                this.proximoBeatTiempo = 0;
+                this.timerID = null;
+                this.isPlaying = false;
+                this.beatCount = 0;
+                this.timeSignature = 4;
+                
+                // Elementos del DOM
+                this.bpmValue = document.getElementById('bpmValue');
+                this.bpmSlider = document.getElementById('bpmSlider');
+                this.beatCircle = document.getElementById('beatCircle');
+                this.status = document.getElementById('status');
+                this.startBtn = document.getElementById('startBtn');
+                this.stopBtn = document.getElementById('stopBtn');
+                
+                // Frecuencias para diferentes tipos de beats
+                this.frequencies = {
+                    downbeat: 1000,  // Primer beat (fuerte)
+                    upbeat: 600      // Beats normales (débiles)
+                };
+                
+                // Inicializar controles
+                this.initControls();
+                this.updateDisplay();
+            }
+            
+            initControls() {
+                // Control deslizante de BPM
+                this.bpmSlider.addEventListener('input', (e) => {
+                    this.cambiarBPM(parseInt(e.target.value));
+                    this.actualizarBotonPresetActivo();
+                });
+                
+                // Botones de preset de BPM
+                document.querySelectorAll('.preset-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const bpm = parseInt(e.target.dataset.bpm);
+                        this.cambiarBPM(bpm);
+                        this.bpmSlider.value = bpm;
+                        this.actualizarBotonPresetActivo();
+                    });
+                });
+                
+                // Botones de compás
+                document.querySelectorAll('.sig-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const sig = parseInt(e.target.dataset.sig);
+                        this.cambiarCompas(sig);
+                        
+                        // Actualizar botón activo
+                        document.querySelectorAll('.sig-btn').forEach(b => b.classList.remove('active'));
+                        e.target.classList.add('active');
+                    });
+                });
+                
+                // Botones de acción
+                this.startBtn.addEventListener('click', () => this.iniciar());
+                this.stopBtn.addEventListener('click', () => this.detener());
+                
+                // Actualizar estado inicial del botón de preset
+                this.actualizarBotonPresetActivo();
+            }
+            
+            actualizarBotonPresetActivo() {
+                // Quitar clase active de todos
+                document.querySelectorAll('.preset-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                
+                // Agregar al que coincida con el BPM actual
+                const activeBtn = document.querySelector(`.preset-btn[data-bpm="${this.bpm}"]`);
+                if (activeBtn) {
+                    activeBtn.classList.add('active');
+                }
+            }
+            
+            iniciar() {
+                // Si ya está sonando, no hacer nada
+                if (this.isPlaying) return;
+                
+                // Crear contexto de audio en respuesta a interacción del usuario
+                if (!this.audioContext) {
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                
+                // Si el contexto está suspendido (por políticas de autoplay), reanudarlo
+                if (this.audioContext.state === 'suspended') {
+                    this.audioContext.resume();
+                }
+                
+                // Configurar estado
+                this.isPlaying = true;
+                this.beatCount = 0;
+                this.status.textContent = `Reproduciendo a ${this.bpm} BPM en compás ${this.timeSignature}/4`;
+                this.status.classList.add('playing');
+                
+                // Calcular intervalo entre beats
+                const segundosPorBeat = 60 / this.bpm;
+                
+                // Establecer primer beat para "ahora mismo"
+                this.proximoBeatTiempo = this.audioContext.currentTime;
+                
+                // Función que programa los beats
+                const programador = () => {
+                    // Programar beats para los próximos 0.1 segundos
+                    while (this.proximoBeatTiempo < this.audioContext.currentTime + 0.1) {
+                        // Determinar si es downbeat (beat 1) o upbeat
+                        const isDownbeat = (this.beatCount % this.timeSignature === 0);
+                        const frecuencia = isDownbeat ? this.frequencies.downbeat : this.frequencies.upbeat;
+                        
+                        // Programar sonido en el tiempo exacto
+                        this.crearSonido(this.proximoBeatTiempo, frecuencia);
+                        
+                        // Actualizar contador y display visual
+                        this.beatCount++;
+                        const beatEnCompas = (this.beatCount % this.timeSignature) || this.timeSignature;
+                        
+                        // Actualizar display visual
+                        setTimeout(() => {
+                            this.beatCircle.textContent = beatEnCompas;
+                            this.beatCircle.classList.add('active');
+                            
+                            // Quitar efecto después de 100ms
+                            setTimeout(() => {
+                                this.beatCircle.classList.remove('active');
+                            }, 100);
+                        }, (this.proximoBeatTiempo - this.audioContext.currentTime) * 1000);
+                        
+                        // Calcular próximo tiempo de beat
+                        this.proximoBeatTiempo += segundosPorBeat;
+                    }
+                    
+                    // Programar próxima ejecución
+                    this.timerID = setTimeout(programador, 25);
+                };
+                
+                // Iniciar el bucle de programación
+                programador();
+            }
+            
+            crearSonido(tiempoExacto, frecuencia) {
+                // Crear oscilador (genera la onda de sonido)
+                const oscillator = this.audioContext.createOscillator();
+                const gainNode = this.audioContext.createGain();
+                
+                // Conectar: oscilador → volumen → salida
+                oscillator.connect(gainNode);
+                gainNode.connect(this.audioContext.destination);
+                
+                // Configurar oscilador
+                oscillator.frequency.value = frecuencia;
+                oscillator.type = 'sine'; // Onda senoidal pura
+                
+                // Configurar envolvente del sonido (ataque y decaimiento)
+                const ahora = tiempoExacto;
+                
+                // Silencio al inicio
+                gainNode.gain.setValueAtTime(0, ahora);
+                
+                // Ataque rápido (1ms)
+                gainNode.gain.linearRampToValueAtTime(0.3, ahora + 0.001);
+                
+                // Decaimiento exponencial (50ms)
+                gainNode.gain.exponentialRampToValueAtTime(0.001, ahora + 0.05);
+                
+                // Programar inicio y fin
+                oscillator.start(ahora);
+                oscillator.stop(ahora + 0.05);
+            }
+            
+            detener() {
+                if (!this.isPlaying) return;
+                
+                this.isPlaying = false;
+                clearTimeout(this.timerID);
+                this.beatCount = 0;
+                
+                // Actualizar UI
+                this.beatCircle.textContent = "1";
+                this.beatCircle.classList.remove('active');
+                this.status.textContent = "Detenido";
+                this.status.classList.remove('playing');
+            }
+            
+            cambiarBPM(nuevoBPM) {
+                const estabaSonando = this.isPlaying;
+                
+                if (estabaSonando) {
+                    this.detener();
+                }
+                
+                this.bpm = nuevoBPM;
+                this.updateDisplay();
+                
+                if (estabaSonando) {
+                    this.iniciar();
+                }
+            }
+            
+            cambiarCompas(nuevoCompas) {
+                const estabaSonando = this.isPlaying;
+                
+                if (estabaSonando) {
+                    this.detener();
+                }
+                
+                this.timeSignature = nuevoCompas;
+                this.beatCircle.textContent = "1";
+                
+                if (estabaSonando) {
+                    this.iniciar();
+                }
+            }
+            
+            updateDisplay() {
+                this.bpmValue.textContent = this.bpm;
+            }
+        }
+        
+        // Inicializar metrónomo cuando la página cargue
+        document.addEventListener('DOMContentLoaded', () => {
+            window.metronomo = new MetronomoProfesional();
+        });
+    </script>
+</body>
+</html>

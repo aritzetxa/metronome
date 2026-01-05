@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metronome</title>
+    <audio id="sound" src="sounds/bum.mp3" preload="auto"></audio>
+</head>
+<body>
+    <div>
+        <span id="bpm" contenteditable="true">80</span>
+        <form>
+            <button name="-">-</button>
+            <input type="range" id="range" name="range" min="10" max="200">
+            <button name="+">+</button>
+        </form>
+    </div>
+    <script>
+        const bpm = document.getElementById("bpm")
+        const sound = document.getElementById("sound")
+        const range = document.getElementById("range")
+
+        bpm.addEventListener('input', function(event){
+            sound.play()
+        })
+        range.addEventListener('input', function(event){
+            sound.play()
+        })
+    </script>
+</body>
+</html>
